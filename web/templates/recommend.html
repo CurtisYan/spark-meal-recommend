@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>智能推荐</h1>
+    <p>
+        输入用户编号后，系统先通过 SQL 查询 MySQL 判断用户是否存在。
+    </p>
+</section>
+
+<div class="form-box">
+    <form method="get" action="/recommend">
+        <div class="form-row">
+            <input name="user_id" value="{{ user_id }}" placeholder="请输入用户ID，例如 AV6QDP8Q0ONK4 或 NEW_USER_001">
+            <button class="btn" type="submit">查询推荐</button>
+            <a class="btn ghost" href="/recommend">默认推荐</a>
+        </div>
+    </form>
+    <div class="user-shortcuts">
+        <div class="shortcut-title">评分记录数前 10 用户</div>
+        <div class="shortcut-grid">
+        {% for u in sample_users %}
+            <a class="sample-user" href="/recommend?user_id={{ u.user_id }}">
+                <span>{{ u.user_id }}</span>
+                <strong>{{ u.rating_count }} 条</strong>
+            </a>
+        {% endfor %}
+        </div>
+        <div class="hint-note">也可以直接输入任意用户编号，例如 NEW_USER_001。</div>
+    </div>
+</div>
+
+{% if status.searched %}
+<div class="status {% if status.exists %}good{% else %}warn{% endif %}">
+    <h3>{{ status.title }}</h3>
+    <p>{{ status.message }}</p>
+</div>
+{% endif %}
+
+{% if user_profile %}
+<h2 class="section-title">用户画像</h2>
+<div class="profile-list">
+    <div class="profile-item"><span>用户编号</span><strong>{{ user_profile.user_id }}</strong></div>
+    <div class="profile-item"><span>评分记录</span><strong>{{ user_profile.rating_count }} 条</strong></div>
+    <div class="profile-item"><span>评分菜品</span><strong>{{ user_profile.meal_count }} 个</strong></div>
+    <div class="profile-item"><span>平均评分</span><strong>{{ user_profile.avg_rating }} 分</strong></div>
+</div>
+{% endif %}
+
+{% if preferences %}
+<h2 class="section-title">用户类别偏好</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>菜品类别</th>
+                <th>评分次数</th>
+                <th>平均评分</th>
+                <th>好评率</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in preferences %}
+            <tr>
+                <td>{{ p.meal_type }}</td>
+                <td>{{ p.rating_count }}</td>
+                <td>{{ p.avg_rating }}</td>
+                <td>{{ p.good_rate }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% for section in sections %}
+<h2 class="section-title">{{ section.title }}</h2>
+<div class="rec-grid">
+    {% for item in section.cards %}
+    <div class="rec-card">
+        <div class="rec-top">
+            <div>
+                <div class="meal-name">{{ item.meal_name }}</div>
+                <div class="meal-id">{{ item.meal_id }}</div>
+            </div>
+            <span class="tag">{{ item.meal_type }}</span>
+        </div>
+        <div class="score">{{ item.score }}</div>
+        <div class="meta">
+            {% if item.rating_count %}<span>评价数：{{ item.rating_count }}</span>{% endif %}
+            {% if item.avg_rating %}<span>均分：{{ item.avg_rating }}</span>{% endif %}
+            {% if item.good_rate %}<span>好评率：{{ item.good_rate }}%</span>{% endif %}
+        </div>
+        <div class="reason">{{ item.reason }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>菜品评分分析与智能推荐 Web 系统</h1>
+    <p>
+        系统基于用户历史评分数据，完成数据清洗、Spark SQL 统计分析、ALS 协同过滤建模、混合推荐和 MySQL 结果存储。
+        Web 端通过 SQL 查询数据库完成可视化展示、用户检测、老用户个性化推荐和新用户冷启动推荐。
+    </p>
+    <div class="hero-actions">
+        <a class="btn white" href="/recommend">开始推荐</a>
+        <a class="btn ghost" href="/dashboard">查看数据可视化</a>
+    </div>
+</section>
+
+<section class="kpi-grid">
+    {% for item in kpis %}
+    <div class="card">
+        <div class="kpi-name">{{ item.name }}</div>
+        <div><span class="kpi-value">{{ item.value }}</span><span class="kpi-unit">{{ item.unit }}</span></div>
+    </div>
+    {% endfor %}
+</section>
+
+{% if chart_embeds %}
+<h2 class="section-title">经营概览</h2>
+<div class="embed-grid home-embeds">
+    {% for chart in chart_embeds %}
+    <section class="embed-card">
+        <h3>{{ chart.title }}</h3>
+        <div class="embed-frame">
+            <iframe src="/pyecharts/chart/{{ chart.file }}" title="{{ chart.title }}" scrolling="no"></iframe>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="section-title">热门高分推荐</h2>
+<div class="rec-grid">
+    {% for item in hot_cards %}
+    <div class="rec-card">
+        <div class="rec-top">
+            <div>
+                <div class="meal-name">{{ item.meal_name }}</div>
+                <div class="meal-id">{{ item.meal_id }}</div>
+            </div>
+            <span class="tag">{{ item.meal_type }}</span>
+        </div>
+        <div class="score">{{ item.avg_rating or item.score }} 分</div>
+        <div class="meta">
+            <span>评价数：{{ item.rating_count }}</span>
+            <span>好评率：{{ item.good_rate }}%</span>
+        </div>
+        <div class="reason">{{ item.reason }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="section-title">新品潜力推荐</h2>
+<div class="rec-grid">
+    {% for item in new_cards %}
+    <div class="rec-card">
+        <div class="rec-top">
+            <div>
+                <div class="meal-name">{{ item.meal_name }}</div>
+                <div class="meal-id">{{ item.meal_id }}</div>
+            </div>
+            <span class="tag">{{ item.meal_type }}</span>
+        </div>
+        <div class="score">{{ item.score }}</div>
+        <div class="meta">
+            <span>评价数：{{ item.rating_count }}</span>
+            <span>均分：{{ item.avg_rating }}</span>
+            <span>好评率：{{ item.good_rate }}%</span>
+        </div>
+        <div class="reason">{{ item.reason }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

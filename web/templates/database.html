@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>MySQL 数据库状态</h1>
+    <p>
+        本页面用于展示 Web 系统连接的 MySQL 结果库表结构与数据量。
+    </p>
+</section>
+
+<div class="update-time">
+    <span>数据更新时间</span>
+    <strong>{{ update_time }}</strong>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>表名 / 视图名</th>
+                <th>数据量</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in counts %}
+            <tr>
+                <td>{{ item.table_name }}</td>
+                <td>{{ item.cnt }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

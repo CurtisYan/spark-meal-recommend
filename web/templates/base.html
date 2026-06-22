@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title or "餐饮平台菜品智能分析推荐系统" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="nav-inner">
+        <div class="brand">
+            <div class="logo">食</div>
+            <div>餐饮平台菜品智能分析推荐系统</div>
+        </div>
+        <nav class="nav">
+            <a href="/">首页</a>
+            <a href="/dashboard">数据可视化</a>
+            <a href="/recommend">智能推荐</a>
+            <a href="/similar">相似菜品</a>
+            <a href="/database">数据库</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    Spark SQL + Spark ALS + MySQL + Flask Web 展示
+</footer>
+</body>
+</html>

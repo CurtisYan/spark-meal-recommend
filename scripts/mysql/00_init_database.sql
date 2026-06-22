@@ -1,0 +1,9 @@
+CREATE DATABASE IF NOT EXISTS meal_recommend
+DEFAULT CHARACTER SET utf8mb4
+DEFAULT COLLATE utf8mb4_0900_ai_ci;
+
+CREATE USER IF NOT EXISTS 'meal_user'@'localhost' IDENTIFIED BY 'meal123456';
+
+GRANT ALL PRIVILEGES ON meal_recommend.* TO 'meal_user'@'localhost';
+
+FLUSH PRIVILEGES;

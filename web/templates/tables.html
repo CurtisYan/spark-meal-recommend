@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>统计数据表</h1>
+    <p>本页面展示数据质量、评分统计、菜品类别统计和部分可视化图表对应的数据结果，用于说明 Web 页面数据来源。</p>
+</div>
+
+{% for item in tables %}
+<div class="section-title">{{ item.title }}：{{ item.file_name }}</div>
+<div class="table-wrap">
+    {{ item.table | safe }}
+</div>
+{% endfor %}
+{% endblock %}
