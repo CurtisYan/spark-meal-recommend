@@ -5,14 +5,26 @@
     <p>本页面从 MySQL 中查询 ALS 菜品相似推荐结果，可按菜品编号、菜品名称或类别关键词筛选。</p>
 </section>
 
+{% if db_status %}
+<div class="update-time">
+    <span>数据库状态</span>
+    <strong>{{ db_status.message }}</strong>
+</div>
+{% endif %}
+
 <div class="form-box">
     <form method="get" action="/similar">
         <div class="form-row">
             <input name="keyword" value="{{ keyword }}" placeholder="请输入菜品ID、菜品名称或类别关键词">
+            <input type="hidden" name="limit" value="10">
             <button class="btn" type="submit">查询</button>
-            <a class="btn ghost" href="/similar">查看全部</a>
+            <a class="btn ghost" href="/similar">默认显示10条</a>
         </div>
     </form>
+</div>
+
+<div class="hint-note">
+    当前显示 {{ rows|length }} 条，共匹配 {{ total }} 条。
 </div>
 
 <div class="table-wrap">
@@ -41,4 +53,10 @@
         </tbody>
     </table>
 </div>
+
+{% if has_more %}
+<div class="hero-actions" style="margin-top: 18px;">
+    <a class="btn" href="/similar?keyword={{ keyword }}&limit={{ next_limit }}">展开更多</a>
+</div>
+{% endif %}
 {% endblock %}

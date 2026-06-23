@@ -3,6 +3,7 @@ import re
 import pandas as pd
 from sqlalchemy import create_engine, text
 
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 MYSQL_USER = "meal_user"
@@ -70,10 +71,16 @@ def read_spark_csv_dir(dir_path):
         p for p in dir_path.glob("part-*.csv")
         if p.is_file() and not p.name.startswith(".")
     ])
+
     if not files:
         print(f"[跳过] 未找到 Spark CSV 文件：{dir_path}")
         return pd.DataFrame()
-    return read_csv_file(files[0])
+
+    df_list = []
+    for f in files:
+        df_list.append(read_csv_file(f))
+
+    return pd.concat(df_list, ignore_index=True)
 
 
 def clean_dataframe(df):
@@ -131,12 +138,14 @@ def execute_sql(sql):
 
 def create_indexes_and_views():
     sql_list = [
-        "ALTER TABLE user_meal_full ADD INDEX idx_user_id (user_id)",
-        "ALTER TABLE user_meal_full ADD INDEX idx_meal_id (meal_id)",
-        "ALTER TABLE user_meal_full ADD INDEX idx_meal_type (meal_type)",
-        "ALTER TABLE hybrid_recommend ADD INDEX idx_hybrid_user_id (user_id)",
-        "ALTER TABLE als_user_recommend ADD INDEX idx_als_user_id (user_id)",
-        "ALTER TABLE als_meal_similar ADD INDEX idx_similar_meal_id (meal_id)",
+        "ALTER TABLE user_meal_full ADD INDEX idx_user_id (user_id(50))",
+        "ALTER TABLE user_meal_full ADD INDEX idx_meal_id (meal_id(50))",
+        "ALTER TABLE user_meal_full ADD INDEX idx_meal_type (meal_type(50))",
+        "ALTER TABLE hybrid_recommend ADD INDEX idx_hybrid_user_id (user_id(50))",
+        "ALTER TABLE als_user_recommend ADD INDEX idx_als_user_id (user_id(50))",
+        "ALTER TABLE als_user_recommend_demo ADD INDEX idx_als_demo_user_id (user_id(50))",
+        "ALTER TABLE als_meal_similar ADD INDEX idx_source_meal_id (source_meal_id(50))",
+        "ALTER TABLE als_meal_similar ADD INDEX idx_similar_meal_id (similar_meal_id(50))",
     ]
 
     for sql in sql_list:
@@ -211,8 +220,9 @@ def show_counts():
         "recommend_pool_funnel",
         "new_meal_potential_top10",
         "hybrid_recommend",
-        "als_user_recommend",
         "als_meal_similar",
+        "als_user_recommend_demo",
+        "als_user_recommend",
     ]
 
     with engine.connect() as conn:
@@ -249,9 +259,16 @@ def main():
     import_normal_csv("new_meal_potential_top10", "output/charts_data/09_new_meal_potential_top10.csv")
     import_normal_csv("review_wordcloud_words", "output/charts_data/10_review_wordcloud_words.csv")
 
-    # Spark ALS 推荐结果
+    # Spark ALS 推荐结果：单用户演示版 + 全用户 Web 查询版
+    import_spark_dir("als_user_recommend_demo", "data/result/als_user_recommend_demo")
     import_spark_dir("als_user_recommend", "data/result/als_user_recommend")
+    import_spark_dir("als_meal_similar_demo", "data/result/als_meal_similar_demo")
+    import_spark_dir("als_meal_similar", "data/result/als_meal_similar")
+
+    # 混合推荐样例结果，先保留
     import_spark_dir("hybrid_recommend", "data/result/hybrid_recommend")
+
+    # 菜品相似推荐结果
     import_spark_dir("als_meal_similar", "data/result/als_meal_similar")
 
     create_indexes_and_views()

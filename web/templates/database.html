@@ -3,28 +3,51 @@
 <section class="hero">
     <h1>MySQL 数据库状态</h1>
     <p>
-        本页面用于展示 Web 系统连接的 MySQL 结果库表结构与数据量。
+        本页面用于展示 Web 系统连接的 MySQL 结果库表结构与数据量。点击表名可以查看字段结构和部分样例数据。
     </p>
 </section>
 
 <div class="update-time">
-    <span>数据更新时间</span>
+    <span>数据库查询时间</span>
     <strong>{{ update_time }}</strong>
 </div>
+
+{% if db_status %}
+<div class="status {% if db_status.ok %}good{% else %}warn{% endif %}">
+    <h3>{{ db_status.message }}</h3>
+    {% if not db_status.ok %}
+    <p>{{ db_status.error }}</p>
+    {% endif %}
+</div>
+{% endif %}
 
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
                 <th>表名 / 视图名</th>
+                <th>类型</th>
                 <th>数据量</th>
+                <th>操作</th>
             </tr>
         </thead>
         <tbody>
             {% for item in counts %}
             <tr>
-                <td>{{ item.table_name }}</td>
+                <td>
+                    <a href="/database/table/{{ item.table_name }}">
+                        {{ item.table_name }}
+                    </a>
+                </td>
+                <td>{{ item.table_type }}</td>
                 <td>{{ item.cnt }}</td>
+                <td>
+                    <a class="btn ghost" href="/database/table/{{ item.table_name }}">查看字段</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">暂无数据库表，或数据库连接失败。</td>
             </tr>
             {% endfor %}
         </tbody>

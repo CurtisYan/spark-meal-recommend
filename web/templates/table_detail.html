@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>数据表详情：{{ table_name }}</h1>
+    <p>本页面展示所选 MySQL 表的字段结构，并显示前 20 条样例数据，用于说明 Web 端可以直接读取数据库内容。</p>
+    <div class="hero-actions">
+        <a class="btn ghost" href="/database">返回数据库表列表</a>
+    </div>
+</section>
+
+{% if db_status %}
+<div class="update-time">
+    <span>数据库状态</span>
+    <strong>{{ db_status.message }}</strong>
+</div>
+{% endif %}
+
+<h2 class="section-title">字段结构</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>字段名</th>
+                <th>字段类型</th>
+                <th>是否可空</th>
+                <th>键</th>
+                <th>默认值</th>
+                <th>附加信息</th>
+                <th>注释</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in columns_info %}
+            <tr>
+                <td>{{ c.Field }}</td>
+                <td>{{ c.Type }}</td>
+                <td>{{ c.Null }}</td>
+                <td>{{ c.Key }}</td>
+                <td>{{ c.Default }}</td>
+                <td>{{ c.Extra }}</td>
+                <td>{{ c.Comment }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">暂无字段信息</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2 class="section-title">样例数据</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                {% for col in columns %}
+                <th>{{ col }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                {% for col in columns %}
+                <td>{{ row[col] }}</td>
+                {% endfor %}
+            </tr>
+            {% else %}
+            <tr><td>暂无样例数据</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Python runtime files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter temporary folders
+.ipynb_checkpoints/
+
+# Local IDE and system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Spark runtime output
+data/checkpoint/
+data/stream_output/
+data/result/**/_temporary/
+data/result/**/_spark_metadata/
+data/result/**/_SUCCESS
+data/result/**/*.crc
+data/result/**/part-*.csv
+
+# Local generated artifacts that are not part of the source package
+artifacts/
+scripts/artifacts/
